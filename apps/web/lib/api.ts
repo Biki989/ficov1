@@ -1,7 +1,15 @@
 /** FICO API client — fetch wrapper with auth, error envelopes and correlation IDs. */
+import { handleDemoRequest } from "./demo-api";
 
 export const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+
+function shouldUseClientDemoOnly(): boolean {
+  if (process.env.NEXT_PUBLIC_API_URL) return false;
+  if (typeof window === "undefined") return true;
+  const host = window.location.hostname;
+  return host !== "localhost" && host !== "127.0.0.1";
+}
 
 export class ApiError extends Error {
   code: string;
@@ -25,14 +33,25 @@ export async function api<T = unknown>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const resp = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...authHeaders(),
-      ...(options.headers || {}),
-    },
-  });
+  if (shouldUseClientDemoOnly()) {
+    return handleDemoRequest<T>(path, options);
+  }
+  let resp: Response;
+  try {
+    resp = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders(),
+        ...(options.headers || {}),
+      },
+    });
+  } catch (err) {
+    if (!process.env.NEXT_PUBLIC_API_URL) {
+      return handleDemoRequest<T>(path, options);
+    }
+    throw err;
+  }
   if (!resp.ok) {
     let code = "HTTP_ERROR";
     let message = `Request failed (${resp.status})`;
