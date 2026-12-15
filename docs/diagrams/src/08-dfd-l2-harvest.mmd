@@ -1,0 +1,11 @@
+graph TB
+    F[Farmer / Surveyor] --> HID{Idempotency check<br/>client_uid}
+    HID -->|replay| ORIG[Return original event]
+    HID -->|new| VL[Validate lines & dispositions]
+    VL --> HE[(harvest_events + lines)]
+    VL --> DUP[Duplicate detector<br/>resource ± 3 days, ± 15%]
+    VL --> OUT[Outlier detector kg/ha]
+    DUP --> VT[(verification_tasks)]
+    OUT --> VT
+    ST[(stocking_events)] -.transfers never count as production.-> HE
+

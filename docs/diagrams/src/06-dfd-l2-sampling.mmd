@@ -1,0 +1,13 @@
+graph TB
+    FRM[(frozen frame)] --> STR[Derive strata]
+    CFG[Statistician config] --> ALLOC[Resolve allocation<br/>proportional / Neyman / RSE target]
+    ALLOC --> VAL{Valid?}
+    VAL -->|no| REJ[Reject with reason]
+    VAL -->|yes| DRAW[Seeded PCG64 SRSWOR]
+    DRAW --> SEL[(sample_selections<br/>pi, weight)]
+    DRAW --> RESV[(reserve sample)]
+    SEL --> ROT[Rotation groups]
+    APP[Approver] --> FRZ[Freeze design + hash]
+    FRZ --> ASSG[Create assignments]
+    ASSG --> SA[(survey_assignments)]
+

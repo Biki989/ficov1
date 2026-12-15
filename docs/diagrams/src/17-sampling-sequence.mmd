@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant S as Statistician
+    participant API as API
+    participant SE as Sampling engine
+    participant D as Database
+    S->>API: create frame (filters)
+    API->>D: insert frame + memberships (draft)
+    S->>API: freeze frame
+    API->>D: hash membership list, status=frozen
+    S->>API: create design (cycle, allocation, seed)
+    API->>SE: resolve_allocation(N_h, method, RSE, allowance)
+    SE-->>API: n_h per stratum
+    API->>D: insert design + design_strata (draft)
+    S->>API: select sample
+    API->>SE: select_sample(sorted IDs, n_h, seed)
+    SE-->>API: selections with pi = n/N
+    API->>D: store sample_selections
+    S->>API: approve design
+    API->>D: status=approved, create assignments
+    Note over API,SE: approved designs are immutable and re-draw is refused
+

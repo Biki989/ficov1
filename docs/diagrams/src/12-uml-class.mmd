@@ -1,0 +1,31 @@
+classDiagram
+    class User { +id +email +role +district_id +hash_password() }
+    class Resource { +resource_code +kind +latitude +longitude +surface_area_ha +status }
+    class ResourceFrame { +version_no +status +frame_hash }
+    class FrameMembership
+    class SamplingDesign { +random_seed +allocation_method +confidence_level +status }
+    class DesignStratum { +label +population_n +sample_n }
+    class SampleSelection { +inclusion_probability +sampling_weight +rotation_group }
+    class SurveyAssignment { +status +scheduled_for +gps }
+    class SurveyResponse { +client_uid +answers_json +revision }
+    class HarvestEvent { +client_uid +harvest_date +measurement_method +total_weight_kg }
+    class HarvestLine { +weight_kg +dispositions }
+    class VerificationTask { +kind +anomaly_score +status }
+    class EstimationRun { +estimator_id +dataset_hash +result_json +warnings_json }
+    class StatisticalResult { +domain_label +estimate_kg +standard_error_kg +ci_lower_kg }
+    class Publication { +status +is_public }
+    User "1" --> "*" SurveyAssignment : conducts
+    Resource "1" --> "*" SurveyAssignment : visited in
+    ResourceFrame "1" --> "*" FrameMembership
+    FrameMembership "*" --> "1" Resource
+    SamplingDesign "1" --> "*" DesignStratum
+    SamplingDesign "1" --> "*" SampleSelection
+    SampleSelection "*" --> "1" Resource
+    SurveyAssignment "1" --> "0..1" SurveyResponse
+    Resource "1" --> "*" HarvestEvent
+    HarvestEvent "1" --> "*" HarvestLine
+    HarvestEvent "1" --> "*" VerificationTask : may raise
+    SamplingDesign "1" --> "*" EstimationRun
+    EstimationRun "1" --> "*" StatisticalResult
+    EstimationRun "0..1" --> "*" Publication : references
+

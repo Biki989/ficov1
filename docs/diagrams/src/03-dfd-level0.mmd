@@ -1,0 +1,12 @@
+graph TB
+    GOV([Government officers]) -->|registry & design inputs| P((FICO Platform))
+    SURV([Surveyors]) -->|observations, GPS, photos| P
+    FARM([Farmers]) -->|harvest diaries| P
+    P -->|estimates, reports| GOV
+    P -->|assignments, feedback| SURV
+    P -->|personal summaries| FARM
+    PUB([Public]) -->|approved aggregates| P
+    ENV([Weather & climate APIs]) -->|licensed observations| P
+    P -->|acquisition requests| ENV
+    D[(Database)] --- P
+

@@ -1,0 +1,11 @@
+graph TB
+    ENG[Detection scan] -->|GPS drift, incomplete, random 5%| VT[(verification_tasks)]
+    REV[Reviewer] --> CMP[Compare original vs evidence]
+    CMP --> DEC{Decision}
+    DEC -->|approve| OK[Record approved<br/>measured value stored]
+    DEC -->|reject| REJ[Event rejected + reason]
+    DEC -->|clarify| CLA[Clarification logged]
+    DEC -->|reopen| REO[Reopened count++]
+    WGH[Sample weighing] --> MV[(measured_value_json<br/>instrument, uncertainty)]
+    VT --> AUD[(audit_logs)]
+

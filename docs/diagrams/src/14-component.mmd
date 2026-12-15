@@ -1,0 +1,44 @@
+graph TB
+    subgraph apps/web [Next.js PWA]
+        PUBW[Public site]
+        CMD[FICO Command]
+        FLD[FICO Field + Dexie outbox]
+        FRM[FICO Farm]
+        DS[Design system]
+    end
+    subgraph services/api [FastAPI modular monolith]
+        AUTH[auth]
+        RES[resources & frames]
+        SMP[sampling]
+        SRV[surveys]
+        HVST[harvest]
+        VRF[verification]
+        EST[estimation]
+        ENV[environment]
+        INT[intelligence]
+        RPT[reports]
+        SYN[sync]
+        ADM[admin & audit]
+        ENG1[engines/statistics]
+        ENG2[engines/sampling]
+    end
+    subgraph services
+        WRK[worker]
+        ML[ml pipeline]
+    end
+    DB[(PostgreSQL / SQLite)]
+    S3[(Evidence store)]
+    PUBW & CMD & FLD & FRM --> DS
+    CMD & FLD & FRM -->|REST /api/v1| AUTH
+    CMD --> RES & SMP & SRV & HVST & VRF & EST & ENV & INT & RPT & ADM
+    FLD --> SYN
+    FRM --> HVST
+    WRK --> DB
+    WRK --> EST
+    ML --> DB
+    RES & SMP & SRV & HVST & VRF & EST --> DB
+    EST --> ENG1
+    SMP --> ENG2
+    AUTH --> DB
+    RES --> S3
+

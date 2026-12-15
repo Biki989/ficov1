@@ -1,0 +1,14 @@
+graph TB
+    SV[Surveyor PWA] -->|start visit| TR[Validate transition]
+    TR --> GPS[Capture GPS + accuracy]
+    GPS --> FORM[Stepwise questionnaire]
+    QDEF[(questionnaire_versions)] --> FORM
+    FORM --> VAL{Server-side validation}
+    VAL -->|invalid| FIX[Field errors]
+    VAL -->|valid| SR[(survey_responses)]
+    FORM -->|offline| ODB[(IndexedDB outbox)]
+    ODB -->|idempotent replay| SYNC[Sync endpoint]
+    SYNC --> SR
+    SUP[Supervisor] --> REV[Review response]
+    REV --> SR
+

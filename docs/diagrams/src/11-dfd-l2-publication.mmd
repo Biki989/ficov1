@@ -1,0 +1,10 @@
+graph TB
+    RPT[(reports)] --> PR[Draft publication]
+    PR --> SUB[Submit to review]
+    SUB --> IND{Independent approver?}
+    IND -->|same user| BLOCK[409 workflow error]
+    IND -->|different| APP[Approved<br/>run must be completed]
+    APP --> PUB[Publish<br/>is_public = true]
+    PUB --> PS[Public site]
+    PS -->|small-cell suppression| AGG[(public /statistics)]
+

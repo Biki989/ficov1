@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant C as Client
+    participant A as FastAPI auth
+    participant D as Database
+    C->>A: POST /auth/login (email, password)
+    A->>D: rate-limit check (login attempts)
+    A->>D: fetch user, verify scrypt hash
+    alt invalid credentials
+        A-->>C: 401 INVALID_CREDENTIALS (audited)
+    else valid
+        A->>A: issue JWT (role, district, exp)
+        A->>D: create session (hashed refresh token)
+        A-->>C: access_token + refresh_token + profile
+    end
+    C->>A: GET /resources (Bearer token)
+    A->>A: decode JWT, load user, check session
+    A-->>C: district-scoped results
+    C->>A: POST /auth/logout
+    A->>D: revoke all user sessions
+

@@ -1,0 +1,14 @@
+flowchart TB
+    A[Synthetic frame<br/>2400 ponds, realistic relationships] --> B[Feature schema<br/>geo, environmental, management]
+    B --> C[GroupKFold<br/>farm-group leakage control]
+    C --> D1[Historical mean]
+    C --> D2[Linear regression]
+    C --> D3[Random forest]
+    C --> D4[LightGBM]
+    C --> D5[CatBoost]
+    D1 & D2 & D3 & D4 & D5 --> E[MAE / RMSE / bias]
+    E --> F[Model registry<br/>is_synthetic=True, active=False]
+    F --> G{Validated improvement<br/>over design-based baseline?}
+    G -->|no| H[Model-assisted estimator stays OFF<br/>baseline retained]
+    G -->|yes| I[Optional difference estimator<br/>design-weighted residuals]
+

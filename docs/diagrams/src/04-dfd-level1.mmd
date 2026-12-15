@@ -1,0 +1,39 @@
+graph TB
+    subgraph Processes
+        P1[1.0 Identity & access]
+        P2[2.0 Resource registry]
+        P3[3.0 Sampling studio]
+        P4[4.0 Survey operations]
+        P5[5.0 Harvest diary]
+        P6[6.0 Verification]
+        P7[7.0 Statistical estimation]
+        P8[8.0 Reporting & publication]
+        P9[9.0 Environmental acquisition]
+        P10[10.0 Offline sync]
+    end
+    U[Users] --> P1
+    P1 --> AUD[(Audit logs)]
+    U --> P2
+    P2 --> RES[(Resources & frames)]
+    P2 --> RESV[(Resource versions)]
+    RES --> P3
+    P3 --> DES[(Designs & selections)]
+    DES --> P4
+    P4 --> ASS[(Assignments & responses)]
+    F[Farmers] --> P5
+    P5 --> HV[(Harvest events)]
+    ASS --> P6
+    HV --> P6
+    P6 --> VT[(Verification tasks)]
+    DES --> P7
+    ASS --> P7
+    HV --> P7
+    P7 --> ER[(Estimation runs & results)]
+    ER --> P8
+    P8 --> PUB[(Publications)]
+    COORD[Resource coordinates] --> P9
+    P9 --> EO[(Environmental observations)]
+    MOB[Field PWA] --> P10
+    P10 --> ASS
+    P10 --> HV
+

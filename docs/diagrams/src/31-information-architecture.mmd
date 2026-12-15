@@ -1,0 +1,8 @@
+graph TB
+    ROOT(["/"]) --> PUB[Public site<br/>home, about, how, methodology,<br/>statistics, publications, help, contact]
+    ROOT --> LOGIN(["/login"])
+    LOGIN --> CMD[FICO Command<br/>dashboard, map, resources, sampling,<br/>surveys, questionnaires, harvest,<br/>verification, analytics, environment,<br/>intelligence, reports, admin]
+    LOGIN --> FLD[FICO Field<br/>home, visits, visit form, map, sync, profile]
+    LOGIN --> FRM[FICO Farm<br/>home, record, history, ponds, profile]
+    CMD & FLD & FRM -->|role-based redirect| LOGIN
+

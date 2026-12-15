@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> assigned: design approved
+    assigned --> in_progress: surveyor starts
+    assigned --> cancelled: officer cancels
+    in_progress --> submitted: response submitted
+    in_progress --> nonresponse: with recorded reason
+    submitted --> approved: supervisor approval
+    submitted --> open_task: verification scan
+    approved --> [*]
+    nonresponse --> [*]
+    cancelled --> [*]
+    open_task --> approved: resolved positively
+

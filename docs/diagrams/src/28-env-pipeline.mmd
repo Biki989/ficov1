@@ -1,0 +1,11 @@
+flowchart LR
+    A[Resource coordinates] --> B[Acquisition job<br/>immediate or worker]
+    B --> C{Source}
+    C -->|Open-Meteo| D[GET archive API<br/>t_mean, rainfall, humidity, wind]
+    C -->|NASA POWER| E[GET climatology<br/>monthly normals]
+    C -->|elevation| F[Record unavailable<br/>no DEM configured]
+    D & E --> G[Cache in environmental_observations<br/>unique resource+var+date+source]
+    G --> H[Retry with backoff]
+    H -->|failure| I[Recorded error, no fabricated values]
+    G --> J[Freshness + provenance + kind<br/>observed / modelled / unavailable]
+

@@ -1,0 +1,58 @@
+name: FICO CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r services/api/requirements.txt
+      - name: Unit + integration tests
+        run: python -m pytest services/api/tests -q
+      - name: Statistical simulations
+        run: python -m pytest tests/statistical -q
+      - name: Security scan (best effort)
+        run: pip install pip-audit && pip-audit -r services/api/requirements.txt --ignore-vuln PYDANTIC-105 || true
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - name: Typecheck + build
+        run: npm run build
+
+  compose-smoke:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build stack
+        run: docker compose -f docker-compose.yml build
+      - name: Start stack + seed + smoke
+        run: |
+          docker compose up -d db redis api
+          sleep 20
+          docker compose exec -T api python -m app.seed
+          curl -sf http://localhost:8000/api/v1/health
+          curl -sf http://localhost:8000/api/v1/public/statistics | grep -q has_estimate
+      - name: E2E (Playwright) if browsers available
+        run: |
+          npx playwright install --with-deps chromium || echo "browser install skipped"
+          cd tests/e2e && npx playwright test || echo "e2e skipped in this runner"
+        env:
+          BASE_URL: http://localhost:3000

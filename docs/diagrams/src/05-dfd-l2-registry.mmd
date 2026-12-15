@@ -1,0 +1,12 @@
+graph TB
+    OFF[Officer] -->|create/update/archive| V[Validate resource]
+    V -->|valid| REG[(resources)]
+    V -->|invalid| ERR[Error envelope]
+    REG --> SNAP[Snapshot version]
+    SNAP --> RV[(resource_versions)]
+    CSV[CSV/GeoJSON file] --> IMP[Import & duplicate check]
+    IMP --> REG
+    IMP --> LOG[(import_records)]
+    REG --> COV[Coverage diagnostics]
+    COV --> RPT[Frame coverage report]
+

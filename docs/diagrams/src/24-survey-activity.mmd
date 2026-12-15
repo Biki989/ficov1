@@ -1,0 +1,19 @@
+flowchart TD
+    S([start]) --> A[Receive assignment]
+    A --> D1{Visit possible?}
+    D1 -->|yes| B[Transition in_progress]
+    B --> C[Capture GPS]
+    C --> E[Interview farmer, stepwise form]
+    E --> D2{All required answers complete?}
+    D2 -->|yes| F[Submit response, queued if offline]
+    F --> G[Await supervisor review]
+    G --> D3{Approved?}
+    D3 -->|yes| H[Visit approved]
+    D3 -->|no| I[Resolve with verification centre]
+    D2 -->|no| J[Save draft on device, resume later]
+    D1 -->|no| K[Record nonresponse with reason]
+    K --> L[Create nonresponse record]
+    H --> Z([end])
+    I --> Z
+    J --> Z
+    L --> Z

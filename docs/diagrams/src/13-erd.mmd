@@ -1,0 +1,26 @@
+erDiagram
+    users ||--o{ sessions : has
+    users ||--o{ survey_assignments : conducts
+    regions ||--o{ resources : contains
+    farmer_profiles ||--o{ farms : owns
+    farms ||--o{ resources : includes
+    resources ||--o{ resource_versions : snapshotted
+    resource_frames ||--o{ frame_memberships : contains
+    frame_memberships }o--|| resources : links
+    resource_frames ||--o{ sampling_designs : sampled-by
+    sampling_designs ||--o{ design_strata : stratifies
+    sampling_designs ||--o{ sample_selections : selects
+    sample_selections }o--|| resources : points-to
+    survey_cycles ||--o{ sampling_designs : owns
+    sampling_designs ||--o{ survey_assignments : materialises
+    survey_assignments ||--o| survey_responses : answered-by
+    questionnaire_versions ||--o{ survey_responses : structures
+    resources ||--o{ harvest_events : produces
+    harvest_events ||--o{ harvest_lines : breaks-down
+    species ||--o{ harvest_lines : classifies
+    harvest_events ||--o{ verification_tasks : flagged-by
+    sampling_designs ||--o{ estimation_runs : estimated-by
+    estimation_runs ||--o{ statistical_results : yields
+    estimation_runs ||--o{ publications : referenced-by
+    resources ||--o{ environmental_observations : enriched-by
+

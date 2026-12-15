@@ -1,0 +1,25 @@
+graph TB
+    subgraph External
+        OM[Open-Meteo archive API]
+        NP[NASA POWER]
+        OLL[Ollama / LLM endpoint optional]
+        GIS[OpenStreetMap / Esri tiles]
+    end
+    subgraph Users
+        GOV[Government officers, statisticians]
+        SURV[Field surveyors]
+        FARM[Farmers]
+        PUB[Public visitors]
+    end
+    FICO((FICO Platform))
+    GOV -->|HTTPS| FICO
+    SURV -->|PWA offline-first| FICO
+    FARM -->|PWA| FICO
+    PUB -->|Read-only| FICO
+    FICO -->|adapters, cache, retry| OM
+    FICO --> NP
+    FICO -->|read-only tools| OLL
+    FICO -->|MapLibre tiles| GIS
+    FICO --- DB[(PostgreSQL/PostGIS or SQLite)]
+    FICO --- STORE[(Evidence store / S3-MinIO)]
+

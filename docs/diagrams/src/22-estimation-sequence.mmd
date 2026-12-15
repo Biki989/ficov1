@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant ST as Statistician
+    participant A as API
+    participant E as Estimation service
+    participant G as Statistical engine
+    participant D as Database
+    ST->>A: POST /estimation/runs (design, domain)
+    A->>E: run_estimation(design_id)
+    E->>D: load selections, assignments, harvest lines
+    E->>E: build strata (zero vs missing)
+    E->>G: stratified_srswor_total(...)
+    G-->>E: total, variance, CI, warnings
+    E->>G: domain_totals + linearized_ratio
+    E->>D: persist immutable run + results
+    A-->>ST: run_id (+202 for large designs via worker)
+

@@ -1,0 +1,16 @@
+graph TB
+    DES[(approved design)] --> UNITS[Collect sampled units<br/>harvest totals per period]
+    HV[(harvest_events)] --> UNITS
+    SA[(assignments)] --> ZERO{Approved visit?}
+    ZERO -->|yes, no records| Z[Genuine zero]
+    ZERO -->|no| NR[Missing = None]
+    UNITS --> ENG[Statistical engine<br/>stratified SRSWOR + FPC]
+    ENG --> T[State total + SE + CI]
+    ENG --> DOM[District domains<br/>zero-substitution]
+    ENG --> SP[Species domains]
+    ENG --> PROD[Linearized ratio kg/ha]
+    T --> RUN[(estimation_runs<br/>immutable)]
+    DOM --> RES[(statistical_results)]
+    SP --> RES
+    RUN --> WARN[Quality warnings]
+

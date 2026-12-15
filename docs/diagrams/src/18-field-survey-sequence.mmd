@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant SV as Surveyor PWA
+    participant IX as IndexedDB
+    participant A as API
+    SV->>SV: open visit (bundle or server)
+    SV->>SV: stepwise form, autosave draft to IX
+    SV->>A: transition visit -> in_progress (if online)
+    SV->>SV: submit -> queue response in outbox (client_uid)
+    alt online
+        SV->>A: POST /sync/observations
+        A->>A: idempotency check + questionnaire validation
+        A-->>SV: accepted (entity_id)
+        SV->>IX: mark synced
+    else offline
+        Note over SV,IX: retries with backoff on reconnect
+    end
+

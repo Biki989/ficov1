@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant F as Farmer (Farm PWA)
+    participant A as Harvest API
+    participant D as Database
+    F->>A: POST /harvest (client_uid, lines, dispositions)
+    A->>D: client_uid replay check
+    alt replayed
+        A-->>F: original event (duplicate=true)
+    else new
+        A->>D: validate species, disposition sums
+        A->>D: insert harvest_event + lines
+        A->>D: duplicate detector (±3 days, ±15%) -> task
+        A->>D: outlier detector (kg/ha) -> task
+        A-->>F: 201 event + duplicate_flag
+    end
+

@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant V as Verification officer
+    participant A as API
+    participant D as Database
+    V->>A: POST /verification/tasks/generate
+    A->>D: GPS drift, stale reviews, random 5% checks
+    A-->>V: created tasks
+    V->>A: GET /verification/tasks?status=open
+    V->>A: resolve (approve/reject/clarify/reopen + note)
+    A->>D: update task, audit log
+    alt harvest approved with measured value
+        A->>D: event.status=approved, weight replaced, method=sample_weighing
+    end
+

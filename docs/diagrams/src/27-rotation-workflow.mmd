@@ -1,0 +1,11 @@
+flowchart TB
+    A[Design v1 approved<br/>panel tagged R1-Rk] --> B[Cycle 1 fieldwork]
+    B --> C[Estimation run v1]
+    C --> D{Next cycle?}
+    D -->|yes| E[Amend design -> v2 draft]
+    E --> F[Independent re-selection<br/>new seed, documented method]
+    F --> G[Reserve sample activates<br/>only via approved procedure]
+    G --> H[Panel membership history retained]
+    H --> B
+    D -->|no| I[Series complete<br/>between-cycle change uses<br/>cycle-specific designs]
+

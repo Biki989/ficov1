@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant R as Report author
+    participant A as API
+    participant D as Database
+    participant P as Public site
+    R->>A: POST /reports/generate (kind)
+    A-->>R: report id + formats (csv/json/xlsx/pdf/geojson)
+    R->>A: POST /reports/publications (draft)
+    R->>A: action=submit_review
+    R->>A: action=approve
+    A-->>R: 409 (independent approver required)
+    participant O as Other officer
+    O->>A: action=approve
+    A->>D: approved_at, run reference validated
+    O->>A: action=publish
+    A->>D: is_public=true, published_at
+    P->>A: GET /public/publications + /statistics
+

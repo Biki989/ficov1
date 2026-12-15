@@ -1,0 +1,89 @@
+# FICO full stack: PostgreSQL+PostGIS, Redis, MinIO, API, worker, web.
+# Usage: docker compose up --build  →  web :3000, api :8000, docs :8000/docs
+# Then seed: docker compose exec api python -m app.seed
+version: "3.9"
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: fico
+      POSTGRES_PASSWORD: fico_dev_password   # change in production (FICO_DB__*)
+      POSTGRES_DB: fico
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fico"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ficominio
+      MINIO_ROOT_PASSWORD: ficominio_dev_password  # change in production
+    volumes:
+      - miniodata:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+
+  api:
+    build:
+      context: ../..
+      dockerfile: infra/docker/api.Dockerfile
+    environment:
+      FICO_ENVIRONMENT: development
+      FICO_DATABASE_URL: postgresql+psycopg://fico:fico_dev_password@db:5432/fico
+      FICO_JWT_SECRET: change-me-in-production-9f2b7c   # pragma: allowlist secret
+      FICO_REDIS_URL: redis://redis:6379/0
+      FICO_EVIDENCE_DIR: /data/evidence
+      FICO_CORS_ORIGINS: http://localhost:3000
+      FICO_DEMO_MODE: "true"
+    volumes:
+      - evidencedata:/data/evidence
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: infra/docker/api.Dockerfile
+    command: ["python", "worker.py"]
+    environment:
+      FICO_ENVIRONMENT: development
+      FICO_DATABASE_URL: postgresql+psycopg://fico:fico_dev_password@db:5432/fico
+      FICO_AUTO_CREATE_TABLES: "0"
+    depends_on:
+      api:
+        condition: service_started
+    working_dir: /app/services/worker
+
+  web:
+    build:
+      context: ../..
+      dockerfile: infra/docker/web.Dockerfile
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+      NODE_ENV: production
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:
+  miniodata:
+  evidencedata:

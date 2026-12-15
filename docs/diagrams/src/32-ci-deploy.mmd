@@ -1,0 +1,9 @@
+flowchart LR
+    A[Push / PR] --> B[CI: backend pytest<br/>unit + integration]
+    B --> C[CI: statistical simulations<br/>bias, coverage]
+    B --> D[CI: frontend typecheck + build]
+    B --> E[CI: security job<br/>pip-audit, header checks]
+    C & D & E --> F[Compose build<br/>api + worker + web + postgres]
+    F --> G[Demo seed + smoke test]
+    G --> H[Release artifact<br/>source zip, no secrets]
+

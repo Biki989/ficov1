@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.db
+*.db-journal
+evidence-store/
+backups/
+
+# Node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+npm-debug.log*
+
+# Tests / tooling
+/test-results/
+/playwright-report/
+.pytest_cache/
+.coverage
+
+# Secrets
+.env
+.env.local
+.env*.local

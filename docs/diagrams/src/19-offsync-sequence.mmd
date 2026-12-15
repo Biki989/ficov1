@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant P as PWA outbox
+    participant A as Sync API
+    participant D as Database
+    P->>A: POST /sync/observations (client_uid, payload, revision)
+    A->>D: lookup sync_events by client_uid
+    alt seen before, same payload hash
+        A-->>P: duplicate=true, original result
+    else same uid, different payload
+        A-->>P: 409 PAYLOAD_MISMATCH
+    else new
+        A->>D: create record (validated) + sync_event
+        A-->>P: accepted, entity_id
+    end
+    P->>A: POST /sync/bundle (assignment refresh)
+    A-->>P: visits + questionnaires + species
+

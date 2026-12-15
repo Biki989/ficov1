@@ -1,0 +1,24 @@
+graph TB
+    subgraph Client
+        B1[Desktop browser]
+        B2[Android phone PWA]
+    end
+    subgraph Server
+        NG[(Reverse proxy / TLS)]
+        WEB[Next.js server :3000]
+        API[FastAPI :8000]
+        WRK[Worker container]
+        PG[(PostgreSQL+PostGIS :5432)]
+        RD[(Redis :6379)]
+        MN[(MinIO :9000)]
+    end
+    B1 & B2 -->|HTTPS| NG
+    NG --> WEB
+    NG --> API
+    WEB -->|REST| API
+    API --> PG
+    API --> RD
+    API --> MN
+    WRK --> PG
+    API -.->|SQLite in dev| DBF[(fico.db file)]
+

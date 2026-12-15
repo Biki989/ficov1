@@ -1,0 +1,12 @@
+stateDiagram-v2
+    [*] --> submitted: recorded (farmer/surveyor)
+    submitted --> approved: review or verification
+    submitted --> rejected: verification rejection
+    submitted --> flagged: duplicate/outlier detected
+    flagged --> approved: human review approves
+    flagged --> rejected: human review rejects
+    approved --> corrected: approved correction (revision++)
+    rejected --> [*]
+    corrected --> [*]
+    Note right of flagged: anomaly scores never auto-reject
+

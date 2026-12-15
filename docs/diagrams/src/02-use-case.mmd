@@ -1,0 +1,36 @@
+graph LR
+    subgraph Actors
+        A1[Super admin]
+        A2[State admin]
+        A3[District officer]
+        A4[Field surveyor]
+        A5[Verification officer]
+        A6[Statistician]
+        A7[Farmer]
+        A8[Public visitor]
+    end
+    UC1((Manage resource registry))
+    UC2((Create & freeze frames))
+    UC3((Design sampling))
+    UC4((Approve designs))
+    UC5((Assign visits))
+    UC6((Conduct surveys))
+    UC7((Record harvests))
+    UC8((Verify records))
+    UC9((Run estimation))
+    UC10((Publish statistics))
+    UC11((Manage users & roles))
+    UC12((View public stats))
+    A1 --> UC11
+    A2 --> UC1
+    A2 --> UC4
+    A3 --> UC1
+    A6 --> UC3
+    A6 --> UC9
+    A4 --> UC6
+    A5 --> UC8
+    A7 --> UC7
+    A8 --> UC12
+    UC3 -.includes.-> UC2
+    UC9 -.requires.-> UC4
+

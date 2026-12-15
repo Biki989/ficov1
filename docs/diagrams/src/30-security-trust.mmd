@@ -1,0 +1,26 @@
+flowchart TB
+    subgraph Internet
+        U[Users]
+    end
+    subgraph Trust boundary [FICO server]
+        W[Next.js]
+        A[FastAPI]
+        AUTH[JWT + sessions + scrypt]
+        RBAC[Role + district guards]
+        VAL[Pydantic validation]
+        AUD[(audit_logs)]
+        RL[Rate limiter]
+    end
+    subgraph Data
+        DB[(Database)]
+        S3[(Private evidence store)]
+    end
+    U -->|HTTPS only| W
+    W -->|Bearer JWT| A
+    A --> AUTH --> RBAC --> VAL
+    VAL --> DB
+    VAL -->|signed/authorised URLs| S3
+    A --> AUD
+    A --> RL
+    SEC[No secrets in frontend - CSP and secure headers - upload type and size checks - IDOR-safe 404s]
+
